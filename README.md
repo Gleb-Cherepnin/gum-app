@@ -1,1 +1,1 @@
-# gum-app
+This is my startup
