@@ -6,7 +6,7 @@ export default function SplashScreen() {
   const router = useRouter();
 
   const scale = useRef(new Animated.Value(0.5)).current;
-  const textOpacity = useRef(new Animated.Value(0)).current; // ✅ для текста
+  const textOpacity = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     Animated.parallel([
@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   title: {
-    color: "#FF0000",
+    color: "#ffffffff",
     fontSize: 65,
     fontFamily: "Bebas Neue",
   },

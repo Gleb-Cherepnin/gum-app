@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   SafeAreaView,
   StyleSheet,
@@ -8,15 +8,38 @@ import {
 } from 'react-native';
 import WheelPicker from 'react-native-wheely';
 import { useRouter, useLocalSearchParams } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const WeightSelectionScreen = () => {
   const weights = Array.from({ length: 171 }, (_, i) => (30 + i).toString());
   const router = useRouter();
   const { gender, age } = useLocalSearchParams();
-  const [selectedIndex, setSelectedIndex] = useState(40); // 70 кг примерно по центру
+  const [selectedIndex, setSelectedIndex] = useState(40);
 
-  const handleNext = () => {
+  // Загружаем сохранённый вес, если есть
+  useEffect(() => {
+    const loadWeight = async () => {
+      try {
+        const savedWeight = await AsyncStorage.getItem("weight");
+        if (savedWeight) {
+          const index = weights.indexOf(savedWeight);
+          if (index !== -1) setSelectedIndex(index);
+        }
+      } catch (e) {
+        console.log("Error loading weight:", e);
+      }
+    };
+    loadWeight();
+  }, []);
+
+  const handleNext = async () => {
     const selectedWeight = weights[selectedIndex];
+    try {
+      await AsyncStorage.setItem("weight", selectedWeight);
+    } catch (e) {
+      console.log("Error saving weight:", e);
+    }
+
     router.push({
       pathname: "/registration/registration-height",
       params: { gender, age, weight: selectedWeight },
@@ -27,7 +50,7 @@ const WeightSelectionScreen = () => {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>What’s your weight?</Text>
-        <Text style={styles.subtitle}>You can always change this later  </Text>
+        <Text style={styles.subtitle}>You can always change this later</Text>
       </View>
 
       <View style={styles.pickerContainer}>
@@ -43,11 +66,7 @@ const WeightSelectionScreen = () => {
       </View>
 
       <View style={styles.footer}>
-        {/* Только кнопка Next */}
-        <TouchableOpacity
-          style={styles.nextButton}
-          onPress={handleNext}
-        >
+        <TouchableOpacity style={styles.nextButton} onPress={handleNext}>
           <Text style={styles.nextButtonText}>Next</Text>
         </TouchableOpacity>
       </View>
@@ -105,7 +124,7 @@ const styles = StyleSheet.create({
   },
   footer: {
     flexDirection: 'row',
-    justifyContent: 'flex-end', // выравниваем кнопку Next справа
+    justifyContent: 'flex-end',
     width: '90%',
     marginBottom: 20,
     alignItems: 'center',

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   SafeAreaView,
   StyleSheet,
@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const NameSelectionScreen = () => {
   const router = useRouter();
@@ -16,12 +17,34 @@ const NameSelectionScreen = () => {
   const [name, setName] = useState('');
   const [surname, setSurname] = useState('');
 
-  const handleNext = () => {
-    // // Пока переход к следующей странице не известен
-    // router.push({
-    // pathname: "/registration/registration-age",
-    // params: { gender, age, weight, height, name, surname },
-    // });
+  // Загружаем сохранённые значения при монтировании
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const savedName = await AsyncStorage.getItem('name');
+        const savedSurname = await AsyncStorage.getItem('surname');
+        if (savedName) setName(savedName);
+        if (savedSurname) setSurname(savedSurname);
+      } catch (e) {
+        console.log('Error loading name:', e);
+      }
+    };
+    loadData();
+  }, []);
+
+  const handleNext = async () => {
+    // Сохраняем данные в AsyncStorage
+    try {
+      await AsyncStorage.setItem('name', name);
+      await AsyncStorage.setItem('surname', surname);
+    } catch (e) {
+      console.log('Error saving name:', e);
+    }
+
+    router.push({
+      pathname: '/home/home',
+      params: { gender, age, weight, height, name, surname },
+    });
   };
 
   return (
@@ -63,7 +86,7 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
-    marginBottom: 20, // немного меньше, чтобы поля ушли вниз
+    marginBottom: 20, 
   },
   title: {
     fontFamily: "Lora-Bold",
@@ -81,9 +104,9 @@ const styles = StyleSheet.create({
   },
   inputsWrapper: {
     flex: 1,
-    justifyContent: 'flex-end', // всё опускаем вниз
+    justifyContent: 'flex-end',
     alignItems: 'center',
-    paddingBottom: 300, // отступ от низа экрана
+    paddingBottom: 300, 
   },
   input: {
     width: 283,

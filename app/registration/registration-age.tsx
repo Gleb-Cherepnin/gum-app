@@ -17,7 +17,6 @@ const AgeSelectionScreen = () => {
 
   const [selectedIndex, setSelectedIndex] = useState(0);
 
-  // Восстанавливаем выбранный возраст при возврате
   useEffect(() => {
     if (age) {
       const index = ages.indexOf(age as string);
@@ -120,7 +119,7 @@ const styles = StyleSheet.create({
   },
   footer: {
     flexDirection: 'row',
-    justifyContent: 'flex-end', // выравниваем Next справа
+    justifyContent: 'flex-end', 
     width: '90%',
     marginBottom: 20,
     alignItems: 'center',

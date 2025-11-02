@@ -1,7 +1,7 @@
-// app/registration/registration-gender.tsx
 import { View, Text, StyleSheet, SafeAreaView, TouchableOpacity, Image } from "react-native";
 import { useState, useEffect } from "react";
 import { useRouter, useLocalSearchParams } from "expo-router";
+import AsyncStorage from "@react-native-async-storage/async-storage"; // <-- добавлено
 
 export default function RegistrationGender() {
   const router = useRouter();
@@ -9,14 +9,17 @@ export default function RegistrationGender() {
 
   const [selectedGender, setSelectedGender] = useState<"male" | "female" | null>(null);
 
-  // При возврате назад устанавливаем выбранный пол из параметров
   useEffect(() => {
     if (gender === "male" || gender === "female") {
       setSelectedGender(gender);
     }
   }, [gender]);
 
-  const handleNext = () => {
+  const handleNext = async () => {
+    if (selectedGender) {
+      await AsyncStorage.setItem("gender", selectedGender); // <-- сохраняем
+    }
+
     router.push({
       pathname: "/registration/registration-age",
       params: { gender: selectedGender },
